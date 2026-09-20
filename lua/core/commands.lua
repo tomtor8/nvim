@@ -595,3 +595,56 @@ end, {
     range = true,
     desc = "Convert rgb(...) and rgba(...) colors to #rrggbb and #rrggbbaa",
 })
+
+-- Load external snippets {{{1
+vim.api.nvim_create_user_command("Snippets", function()
+    local home = vim.uv.os_homedir()
+    local snip_dir = home .. "/.local/share/snippets/code_snips"
+
+    -- Check if snippet directory exists
+    if vim.fn.isdirectory(snip_dir) == 0 then
+        vim.notify(
+            "Snippet directory not found: " .. snip_dir,
+            vim.log.levels.WARN
+        )
+        return
+    end
+
+    -- Use fd to get relative file paths recursively
+    local cmd = string.format(
+        "fd --type f --base-directory %s",
+        vim.fn.shellescape(snip_dir)
+    )
+    local files = vim.fn.systemlist(cmd)
+
+    if vim.v.shell_error ~= 0 or #files == 0 then
+        vim.notify("No snippets found in " .. snip_dir, vim.log.levels.INFO)
+        return
+    end
+
+    -- Sort files alphabetically
+    table.sort(files)
+
+    -- Use native vim.ui.select for interactive picking
+    vim.ui.select(files, {
+        prompt = "Select Snippet ❯ ",
+        format_item = function(item)
+            return item
+        end,
+    }, function(choice)
+        if not choice then
+            return
+        end
+
+        local full_path = snip_dir .. "/" .. choice
+        if vim.fn.filereadable(full_path) == 1 then
+            local lines = vim.fn.readfile(full_path)
+
+            -- Insert lines at current cursor position
+            local row, col = unpack(vim.api.nvim_win_get_cursor(0))
+            vim.api.nvim_buf_set_text(0, row - 1, col, row - 1, col, lines)
+        else
+            vim.notify("Cannot read file: " .. full_path, vim.log.levels.ERROR)
+        end
+    end)
+end, { desc = "Pick and insert a code snippet at cursor" })
