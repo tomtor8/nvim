@@ -11,7 +11,7 @@ local k = vim.keymap
 o.wrap = true
 o.linebreak = true
 o.cpoptions:append("n")
-o.conceallevel = 3 -- hide some markdown characters
+o.conceallevel = 0 -- set to 3 to hide some markdown characters
 ---- concealcursor = "n" does not expand the hidden parts
 o.concealcursor = "n"
 
