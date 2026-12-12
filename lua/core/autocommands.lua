@@ -21,11 +21,18 @@ vim.api.nvim_create_autocmd("User", {
     end,
 })
 
--- Highlight on yank {{{1
+-- Highlight on yank and put {{{1
 a.nvim_create_autocmd("TextYankPost", {
     group = groups.yank,
     callback = function()
-        vim.highlight.on_yank({ higroup = "IncSearch", timeout = 150 })
+        vim.hl.hl_op({ higroup = "IncSearch", timeout = 300 })
+    end,
+})
+
+a.nvim_create_autocmd("TextPutPost", {
+    group = groups.yank,
+    callback = function()
+        vim.hl.hl_op({ higroup = "IncSearch", timeout = 300 })
     end,
 })
 
