@@ -68,16 +68,7 @@ pcall(vim.cmd.colorscheme, theme)
 -- then run `:lua vim.pack.del({ "mini.clue", "mini.surround" })
 vim.pack.add({
     "https://github.com/romus204/tree-sitter-manager.nvim",
-    "https://github.com/nvim-mini/mini.surround",
-    "https://github.com/nvim-mini/mini.clue",
-    "https://github.com/nvim-mini/mini.pick",
-    "https://github.com/nvim-mini/mini.pairs",
-    "https://github.com/nvim-mini/mini.starter",
-    "https://github.com/nvim-mini/mini.icons",
-    "https://github.com/nvim-mini/mini.completion",
-    "https://github.com/nvim-mini/mini.snippets",
-    "https://github.com/nvim-mini/mini.files",
-    "https://github.com/nvim-mini/mini.extra",
+    "https://github.com/nvim-mini/mini.nvim",
     "https://github.com/antonk52/filepaths_ls.nvim",
     "https://github.com/lukas-reineke/indent-blankline.nvim",
 })
@@ -85,6 +76,9 @@ vim.pack.add({
 -- then install language support via :TSManager<CR>
 require("tree-sitter-manager").setup()
 require("mini.extra").setup()
+require("mini.ai").setup()
+require("mini.git").setup()
+require("mini.diff").setup()
 require("mini.files").setup({
     windows = {
         max_number = 3,
