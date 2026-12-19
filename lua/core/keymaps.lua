@@ -172,6 +172,11 @@ vim.keymap.set("n", "<leader>tm", function()
     end
 end, { desc = "Toggle typewriter mode" })
 
+-- Toggle Git Diff mode overlay
+k.set("n", "<leader>td", function()
+    vim.cmd("lua MiniDiff.toggle_overlay()")
+end, { desc = "Toggle Git Diff Mode Overlay" })
+
 -- Show full error message in floating window {{{2
 k.set(
     "n",
