@@ -36,7 +36,7 @@ require("core.keymaps")
 
 require("core.commands")
 
--- require("core.statusline")
+require("core.statusline")
 
 require("core.bufferline")
 
@@ -89,7 +89,7 @@ require("mini.files").setup({
     },
 })
 
-require("plugins.mini-statusline") -- setup in `nvim/lua/plugins`
+-- require("plugins.mini-statusline") -- setup in `nvim/lua/plugins`
 
 require("mini.pairs").setup()
 require("ibl").setup({

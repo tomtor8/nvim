@@ -40,6 +40,8 @@ local mode_map = {
     ["\22"] = { name = " V-BLOCK ", hl = "StatusVisual" },
     ["c"] = { name = " C ", hl = "StatusCommand" },
     ["R"] = { name = " R ", hl = "StatusReplace" },
+    ["s"] = { name = " S ", hl = "StatusVisual" },
+    ["t"] = { name = " T ", hl = "StatusCommand" },
 }
 
 -- Combined LSP Names and Progress {{{1
@@ -75,7 +77,8 @@ end
 
 -- Main statusline function {{{1
 function _G.simple_statusline()
-    local mode_info = mode_map[vim.api.nvim_get_mode().mode] or mode_map["n"]
+    local mode = vim.api.nvim_get_mode().mode
+    local mode_info = mode_map[mode:sub(1,1)] or mode_map["n"]
     local current_dir = vim.fn.fnamemodify(vim.fn.getcwd(), ":t")
 
     local ok, s_info =
