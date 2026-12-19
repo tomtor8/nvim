@@ -62,9 +62,9 @@ end
 pcall(vim.cmd.colorscheme, theme)
 
 -- PLUGINS
--- UPDATE all with command `:lua vim.pack.update()`
--- UPDATE single plugin `:lua vim.pack.update({ 'mini.clue'} )`
--- DELETE: remove it from vim.pack.add()
+-- UPDATE all with command `:packupdate` then write the change with `:w`
+-- UPDATE single plugin `:packupdate <some plugin>`
+-- DELETE: `:packdel <some plugin>`
 -- then run `:lua vim.pack.del({ "mini.clue", "mini.surround" })
 vim.pack.add({
     "https://github.com/romus204/tree-sitter-manager.nvim",
