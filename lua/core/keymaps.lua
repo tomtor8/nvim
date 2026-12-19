@@ -232,8 +232,8 @@ k.set(
 
 -- Motions & Jumps {{{2
 -- Line jumps {{{3
-k.set("n", "gh", "^", { desc = "Move to start of line", silent = true })
-k.set("n", "gl", "$", { desc = "Move to end of line", silent = true })
+-- k.set("n", "gh", "^", { desc = "Move to start of line", silent = true })
+-- k.set("n", "gl", "$", { desc = "Move to end of line", silent = true })
 -- Diagnostic jumps {{{3
 -- Jump to the previous diagnostic (up)
 vim.keymap.set("n", "[d", function()
