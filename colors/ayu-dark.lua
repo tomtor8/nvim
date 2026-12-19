@@ -60,14 +60,23 @@ local base_highlights = {
 
     -- Statusline components
     StatusCommand = { fg = colors.bg, bg = colors.purple, bold = true },
+    MiniStatuslineModeCommand = { fg = colors.bg, bg = colors.purple, bold = true },
     StatusInsert = { fg = colors.bg, bg = colors.blue, bold = true },
+    MiniStatuslineModeInsert = { fg = colors.bg, bg = colors.blue, bold = true },
     StatusError = { fg = colors.light_red, bg = "none", bold = true },
     StatusGit = { fg = colors.comment, italic = false },
+    MiniStatuslineDevinfo = { fg = colors.comment, bg = colors.bg, italic = false },
+    MiniStatuslineFilename = { fg = colors.comment, bg = colors.bg, italic = false },
+    MiniStatuslineFileinfo = { fg = colors.comment, bg = colors.bg, italic = false },
     StatusLine = { fg = colors.pmenu_fg, bg = colors.panel },
     StatusLspName = { fg = colors.comment, bg = "none", italic = false },
     StatusNormal = { fg = colors.bg, bg = colors.lime, bold = true },
+    MiniStatuslineModeNormal = { fg = colors.bg, bg = colors.lime, bold = true },
     StatusReplace = { fg = colors.bg, bg = colors.light_red, bold = true },
+    MiniStatuslineModeOther = { fg = colors.bg, bg = colors.light_red, bold = true },
+    MiniStatuslineModeReplace = { fg = colors.bg, bg = colors.light_red, bold = true },
     StatusVisual = { fg = colors.bg, bg = colors.orange, bold = true },
+    MiniStatuslineModeVisual = { fg = colors.bg, bg = colors.orange, bold = true },
     StatusWarn = { fg = colors.dark_orange, bg = "none", bold = true },
 
     -- Tabline components
