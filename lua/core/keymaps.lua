@@ -235,14 +235,26 @@ k.set(
 -- k.set("n", "gh", "^", { desc = "Move to start of line", silent = true })
 -- k.set("n", "gl", "$", { desc = "Move to end of line", silent = true })
 -- Diagnostic jumps {{{3
--- Jump to the previous diagnostic (up)
-vim.keymap.set("n", "[d", function()
-    vim.diagnostic.jump({ count = -1, float = true })
-end, { desc = "Go to previous diagnostic" })
+vim.diagnostic.config({
+    jump = {
+        on_jump = function(diagnostic, bufnr)
+            if not diagnostic then
+                return
+            end
+            vim.diagnostic.open_float({
+                bufnr = bufnr,
+                scope = "cursor",
+                focus = false,
+            })
+        end,
+    },
+})
 
--- Jump to the next diagnostic (down)
+vim.keymap.set("n", "[d", function()
+    vim.diagnostic.jump({ count = -1 })
+end, { desc = "Go to previous diagnostic" })
 vim.keymap.set("n", "]d", function()
-    vim.diagnostic.jump({ count = 1, float = true })
+    vim.diagnostic.jump({ count = 1 })
 end, { desc = "Go to next diagnostic" })
 
 -- Clear highlights {{{2
