@@ -31,22 +31,15 @@ vim.keymap.set("i", ",ff", "{{{1", { desc = "Fold marker abbreviation" })
 
 -- LOAD CORE MODULES
 require("core.options")
-
 require("core.keymaps")
-
 require("core.commands")
-
 require("core.statusline")
-
 require("core.bufferline")
-
 require("core.autocommands")
-
 require("core.abbreviations")
+require("core.lsp")
 
 -- require("core.greeter") -- now using mini.starter
-
-require("core.lsp")
 
 -- machine specific colorscheme - see .gitignore for usage
 -- Default theme settings

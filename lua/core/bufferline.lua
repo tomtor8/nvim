@@ -1,140 +1,192 @@
 local a = vim.api
-local o = vim.opt
 
--- The click handler must be global (_G) to be visible to the statusline
-function _G.switch_buffer_click(bufnr, _, button, _)
-    -- bufnr: The ID we passed in the tabline
-    -- clicks: Number of clicks (usually 1)
-    -- button: "l" for left, "r" for right, etc.
-    if button == "l" then
-        vim.api.nvim_set_current_buf(bufnr)
+-- Escape % so file names can't be parsed as statusline format codes
+local function esc(s)
+    return (s:gsub("%%", "%%%%"))
+end
+
+-- Bufferline {{{1
+local last_listed = nil -- last listed buffer that was current (anchor while in help, terminal, ...)
+local indicator = " 󰇘 "
+
+-- Close a buffer, turning :bdelete errors (e.g. unsaved changes) into a warning
+local function close_buffer(bufnr)
+    local ok, err = pcall(function()
+        vim.cmd.bdelete({ args = { tostring(bufnr) } })
+    end)
+    if not ok then
+        vim.notify(tostring(err), vim.log.levels.WARN)
     end
+end
+
+-- The click handler must be global (_G) to be visible to the tabline
+function _G.switch_buffer_click(bufnr, _, button, _)
+    if not a.nvim_buf_is_valid(bufnr) then
+        return
+    end
+    -- left mouse click or one finger touchpad tap
+    if button == "l" then
+        a.nvim_set_current_buf(bufnr)
+        -- middle mouse click or three finger touchpad tap
+    elseif button == "m" then
+        -- Close all other listed buffers; modified ones are kept
+        for _, b in ipairs(vim.fn.getbufinfo({ buflisted = 1 })) do
+            if b.bufnr ~= bufnr and b.changed == 0 then
+                pcall(function()
+                    vim.cmd.bdelete({ args = { tostring(b.bufnr) } })
+                end)
+            end
+        end
+        -- right mouse click or two finger touchpad tap
+    elseif button == "r" then
+        close_buffer(bufnr)
+    end
+end
+
+local function build_labels(bufs)
+    local bases, base_count = {}, {}
+    for i, buf in ipairs(bufs) do
+        local base = buf.name ~= "" and vim.fs.basename(buf.name) or "[No Name]"
+        bases[i] = base
+        base_count[base] = (base_count[base] or 0) + 1
+    end
+
+    local labels = {}
+    for i, buf in ipairs(bufs) do
+        local name = bases[i]
+        -- Disambiguate identical file names with the parent directory
+        if buf.name ~= "" and base_count[name] > 1 then
+            name = vim.fs.basename(vim.fs.dirname(buf.name)) .. "/" .. name
+        end
+        local modified = buf.changed == 1 and " 󰰐" or ""
+        labels[i] = " " .. name .. modified .. " "
+    end
+    return labels
 end
 
 function _G.simple_bufferline()
     local bufs = vim.fn.getbufinfo({ buflisted = 1 })
-    local cur_buf = a.nvim_get_current_buf()
-    local cur_idx = 1
+    if #bufs == 0 then
+        return "%#TabLineFill#"
+    end
 
-    -- 1. Find the index of the current buffer
+    local cur_buf = a.nvim_get_current_buf()
+    local cur_idx
+
     for i, buf in ipairs(bufs) do
         if buf.bufnr == cur_buf then
             cur_idx = i
+            last_listed = cur_buf
             break
         end
     end
-
-    -- 2. Calculate available width (leaving a small margin)
-    local available_width = vim.o.columns - 10
-    local current_width = 0
-    local start_idx, end_idx = cur_idx, cur_idx
-
-    -- Helper to estimate the width of a single tab
-    local function get_tab_width(buf)
-        local name = buf.name ~= "" and vim.fn.fnamemodify(buf.name, ":t")
-            or "[No Name]"
-        local modified = a.nvim_get_option_value(
-            "modified",
-            { buf = buf.bufnr }
-        ) and 3 or 0
-        return #name + modified + 4 -- padding + separator
-    end
-
-    -- 3. Expand the "window" of visible buffers bi-directionally
-    current_width = get_tab_width(bufs[cur_idx])
-    while true do
-        local expanded = false
-        -- Try to add a buffer to the left
-        if start_idx > 1 then
-            local w = get_tab_width(bufs[start_idx - 1])
-            if current_width + w < available_width then
-                start_idx = start_idx - 1
-                current_width = current_width + w
-                expanded = true
+    if not cur_idx then
+        -- Current buffer is unlisted: keep the view around the last listed one
+        for i, buf in ipairs(bufs) do
+            if buf.bufnr == last_listed then
+                cur_idx = i
+                break
             end
         end
-        -- Try to add a buffer to the right
-        if end_idx < #bufs then
-            local w = get_tab_width(bufs[end_idx + 1])
-            if current_width + w < available_width then
-                end_idx = end_idx + 1
-                current_width = current_width + w
-                expanded = true
-            end
+    end
+    cur_idx = cur_idx or 1
+
+    local labels = build_labels(bufs)
+    local widths = {}
+    for i, label in ipairs(labels) do
+        widths[i] = a.nvim_strwidth(label) + 1 -- +1 for the separator
+    end
+
+    -- Reserve room for both overflow indicators
+    local available = vim.o.columns - 2 * a.nvim_strwidth(indicator)
+    local start_idx, end_idx = cur_idx, cur_idx
+    local current_width = widths[cur_idx]
+
+    -- Expand the visible window left and right of the current buffer
+    while true do
+        local expanded = false
+        if
+            start_idx > 1
+            and current_width + widths[start_idx - 1] < available
+        then
+            start_idx = start_idx - 1
+            current_width = current_width + widths[start_idx]
+            expanded = true
+        end
+        if
+            end_idx < #bufs
+            and current_width + widths[end_idx + 1] < available
+        then
+            end_idx = end_idx + 1
+            current_width = current_width + widths[end_idx]
+            expanded = true
         end
         if not expanded then
             break
         end
     end
 
-    -- 4. Build the string only for the visible range
-    local s = ""
+    local parts = {}
     if start_idx > 1 then
-        s = "%#TabLine# 󰇘 "
-    end -- Left indicator
+        parts[#parts + 1] = "%#TabLine#" .. indicator
+    end
 
     for i = start_idx, end_idx do
         local buf = bufs[i]
-        local is_active = buf.bufnr == cur_buf
-
-        s = s .. (is_active and "%#TabLineSel#" or "%#TabLine#")
-        s = s .. "%" .. buf.bufnr .. "@v:lua.switch_buffer_click@"
-
-        local name = buf.name ~= "" and vim.fn.fnamemodify(buf.name, ":t")
-            or "[No Name]"
-        local modified = a.nvim_get_option_value(
-            "modified",
-            { buf = buf.bufnr }
-        ) and " 󰰐" or ""
-        s = s .. " " .. name .. modified .. " "
-        s = s .. "%X"
-
+        local hl = buf.bufnr == cur_buf and "%#TabLineSel#" or "%#TabLine#"
+        parts[#parts + 1] = string.format(
+            "%s%%%d@v:lua.switch_buffer_click@%s%%X",
+            hl,
+            buf.bufnr,
+            esc(labels[i])
+        )
         if i < end_idx then
-            s = s .. "%#TabSeparator#│"
+            parts[#parts + 1] = "%#TabSeparator#│"
         end
     end
 
     if end_idx < #bufs then
-        s = s .. "%#TabLine# 󰇘 "
-    end -- Right indicator
+        parts[#parts + 1] = "%#TabLine#" .. indicator
+    end
 
-    s = s .. "%#TabLineFill#%T"
-    return s
+    parts[#parts + 1] = "%#TabLineFill#"
+    return table.concat(parts)
 end
 
--- apply bufferline
-o.tabline = "%!v:lua.simple_bufferline()"
-o.showtabline = 2 -- set to 0 to disable
+vim.o.tabline = "%!v:lua.simple_bufferline()"
+vim.o.showtabline = 2 -- set to 0 to disable
 
+-- Winbar {{{1
 function _G.simple_winbar()
     local winid = vim.g.statusline_winid or 0
-    local curwin = vim.api.nvim_get_current_win()
-    local bufnr = vim.api.nvim_win_get_buf(winid)
-    local file_path = vim.api.nvim_buf_get_name(bufnr)
+    local bufnr = a.nvim_win_get_buf(winid)
+    local file_path = a.nvim_buf_get_name(bufnr)
 
-    if file_path == "" then
+    if vim.bo[bufnr].buftype ~= "" or file_path == "" then
         return ""
     end
 
-    local is_active = (winid == curwin)
-
-    -- We use the standard atoms. Neovim handles the 'switching' logic.
+    local is_active = (winid == a.nvim_get_current_win())
     local hl = is_active and "%#WinBar#" or "%#WinBarNC#"
     local icon = is_active and "󰈈 " or "󰈉 "
 
-    -- Path logic
-    local home = os.getenv("HOME")
-    local display_path = file_path
-    if home and file_path:find(home, 1, true) == 1 then
-        display_path = "~" .. file_path:sub(#home + 1)
-    end
-    -- if you want shortened path uncomment next line
-    -- and modify the return string.format()
-    -- local shortened = vim.fn.pathshorten(display_path)
+    -- ":~" replaces $HOME correctly; use ":~:." to show paths relative to the cwd
+    local display_path = vim.fn.fnamemodify(file_path, ":~")
 
-    -- Return: Push to right, then apply highlight, icon, and path
-    return string.format("%%=%s%s %s ", hl, icon, display_path)
+    return string.format("%%=%s%s %s ", hl, icon, esc(display_path))
 end
 
--- apply winbar
-vim.opt.winbar = "%!v:lua.simple_winbar()"
+-- Set the winbar per window, so special windows don't reserve an empty row.
+-- Note: 'winbar' is NOT set globally.
+vim.api.nvim_create_autocmd({ "BufWinEnter", "BufFilePost" }, {
+    group = vim.api.nvim_create_augroup("SimpleWinbar", { clear = true }),
+    callback = function(args)
+        local win = a.nvim_get_current_win()
+        if a.nvim_win_get_config(win).relative ~= "" then
+            return -- skip floating windows
+        end
+        local show = vim.bo[args.buf].buftype == ""
+            and a.nvim_buf_get_name(args.buf) ~= ""
+        vim.wo[win].winbar = show and "%!v:lua.simple_winbar()" or ""
+    end,
+})
