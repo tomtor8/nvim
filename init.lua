@@ -27,8 +27,6 @@ end
 
 vim.opt.foldtext = "v:lua.CustomFoldText()"
 
-vim.keymap.set("i", ",ff", "{{{1", { desc = "Fold marker abbreviation" })
-
 -- LOAD CORE MODULES
 require("core.options")
 require("core.keymaps")

@@ -1,18 +1,18 @@
--- 1. Use 'i' (Insert mode) for special punctuation and Spanish characters
--- This triggers INSTANTLY (no Space needed)
--- if you need to write e.g. !!! press Ctrl-V in insert mode and then write
--- uncomment the instant_maps and the for key, val in pairs ...
--- to have global accented characters
+-- Universal abbreviations
+-- check them with the command `:iabbrev`
 -- Use <C-k> for digraphs, `:digraphs`
 
--- 2. Use 'iabbrev' ONLY for alphanumeric words
+-- "ia" mode is abbreviations in insert mode
 -- This triggers after you hit SPACE
+-- File specific abbreviations are at ~/.config/nvim/after/ftplugin dir
 local words = {
     emg = "tomas.torday@gmail.com",
     emm = "tomas.torday@medicyt.sk",
-    ff1 = "{{{1",
+    ff1 = "{{{1", -- fold marker
+    ff2 = "{{{2", -- fold marker
+    ff3 = "{{{3", -- fold marker
 }
 
 for abbr, expansion in pairs(words) do
-    vim.cmd(string.format("iabbrev %s %s", abbr, expansion))
+    vim.keymap.set("ia", abbr, expansion)
 end
