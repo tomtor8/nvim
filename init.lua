@@ -33,7 +33,10 @@ vim.keymap.set("i", ",ff", "{{{1", { desc = "Fold marker abbreviation" })
 require("core.options")
 require("core.keymaps")
 require("core.commands")
-require("core.statusline")
+-- custom INDEPENDENT statusline
+-- require("core.statusline")
+-- custom statusline utilizing mini.diff and mini.git
+require("core.statusline-mini")
 require("core.bufferline")
 require("core.autocommands")
 require("core.abbreviations")
@@ -81,8 +84,6 @@ require("mini.files").setup({
         width_preview = 40,
     },
 })
-
--- require("plugins.mini-statusline") -- setup in `nvim/lua/plugins`
 
 require("mini.pairs").setup()
 require("ibl").setup({
