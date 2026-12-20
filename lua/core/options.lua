@@ -1,4 +1,5 @@
-local o = vim.opt
+local o = vim.o
+local opt = vim.opt
 local g = vim.g
 
 -- 1. CORE BEHAVIOR & NATIVE COMPLETION (0.12+) {{{1
@@ -39,17 +40,18 @@ o.listchars = {
     -- create non-breaking space Ctrl+v then `u` then `00a0`
     nbsp = "␣", -- Non-breaking space
 }
-o.fillchars:append({ vert = "│", eob = " ", fold = " " })
+-- opt.fillchars:append({ vert = "│", eob = " ", fold = " " })
+vim.cmd.set("fillchars+=vert:│,eob:\\ ,fold:\\ ")
 o.wrap = false
 o.showbreak = "» "
-o.cpoptions:append("n")
+opt.cpoptions:append("n")
 o.showmatch = true
 
 -- 3. SEARCH & NAVIGATION {{{1
 o.ignorecase = true
 o.smartcase = true
-o.path:append({ "**" })
-o.shortmess:append("cIOSat") -- 'c' is vital for cleaner native completion
+opt.path:append("**")
+opt.shortmess:append("cIOSat") -- 'c' is vital for cleaner native completion
 
 -- Command Line & Wildmenu
 o.cmdheight = 1
@@ -62,19 +64,19 @@ o.pumborder = "single"
 o.wildignorecase = true
 
 -- Dictionaries & Completion Sources
-o.dictionary:append("~/Code/dotfiles/dics/spanish.txt")
-o.wildignore:append({
-    "*/.git/*",
-    "*/node_modules/*",
-    "*/.venv/*",
-    "*/build/*",
-    "*/dist/*",
-    "*.pyc",
-    "__pycache__",
-    "*.DS_Store",
-    "*.swp",
-    "*/.local/share/*",
-})
+-- o.dictionary:append("~/Code/dotfiles/dics/spanish.txt")
+-- o.wildignore:append({
+--     "*/.git/*",
+--     "*/node_modules/*",
+--     "*/.venv/*",
+--     "*/build/*",
+--     "*/dist/*",
+--     "*.pyc",
+--     "__pycache__",
+--     "*.DS_Store",
+--     "*.swp",
+--     "*/.local/share/*",
+-- })
 
 -- 4. INDENTATION & TABS {{{1
 o.expandtab = true
