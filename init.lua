@@ -74,7 +74,13 @@ require("tree-sitter-manager").setup()
 require("mini.extra").setup()
 require("mini.ai").setup()
 require("mini.git").setup()
-require("mini.diff").setup()
+require("mini.diff").setup({
+    mappings = {
+        apply = '',
+        reset = '',
+        textobject = '',
+    }
+})
 require("mini.files").setup({
     windows = {
         max_number = 3,

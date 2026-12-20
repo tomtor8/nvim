@@ -1,5 +1,5 @@
 local k = vim.keymap
-local notify = require("user.notify-floating")
+local notify = require("user.notify-floating").notify_floating
 
 -- Insert mode {{{1
 
@@ -19,22 +19,23 @@ k.set(
 -- Normal mode {{{1
 -- Toggle cmdheight between 0 and 1 {{{2
 vim.keymap.set("n", "<leader>h", function()
-    if vim.opt.cmdheight:get() == 0 then
-        vim.opt.cmdheight = 1
-        print("Command line: ON")
+    if vim.o.cmdheight == 0 then
+        vim.o.cmdheight = 1
+        notify("Command Line: ON", "Info")
     else
         vim.opt.cmdheight = 0
+        notify("Command Line: OFF", "Info")
     end
 end, { desc = "Toggle cmdheight" })
 
 -- Toggle typewriter mode {{{2
 vim.keymap.set("n", "<leader>tm", function()
-    if vim.opt.scrolloff:get() == 999 then
-        vim.opt.scrolloff = 5
-        notify.notify_floating("Typewriter Mode: OFF")
+    if vim.o.scrolloff == 999 then
+        vim.o.scrolloff = 5
+        notify("Typewriter Mode: OFF", "Info")
     else
         vim.opt.scrolloff = 999
-        notify.notify_floating("Typewriter Mode: ON")
+        notify("Typewriter Mode: ON", "Info")
     end
 end, { desc = "Toggle typewriter mode" })
 
@@ -74,22 +75,23 @@ k.set("t", "<Esc>", [[<C-\><C-n>]], { desc = "Exit terminal mode" })
 k.set("n", "<leader>i", "<cmd>set list!<CR>", { silent = true })
 
 -- Toggle relativenumbers {{{2
--- Toggle relative numbers with visual feedback
 vim.keymap.set("n", "<leader>tr", function()
-    vim.opt.relativenumber = not vim.opt.relativenumber:get()
+    vim.o.relativenumber = not vim.o.relativenumber
     -- Optional feedback (uses your existing message clearing logic)
-    local status = vim.opt.relativenumber:get() and "Enabled" or "Disabled"
-    vim.api.nvim_echo({ { "Relative Number: " .. status, "None" } }, false, {})
-end, { silent = true, desc = "Toggle relative line numbers" })
+    local status = vim.o.relativenumber and "Enabled" or "Disabled"
+    notify(string.format("Status: %s", status), "Relative Numbers")
+    -- vim.api.nvim_echo({ { "Relative Number: " .. status, "None" } }, false, {})
+end, { silent = true, desc = "Toggle Relative Line Numbers" })
 
 -- Toggle wrap and linebreak {{{2
 k.set("n", "<leader>tw", function()
-    vim.opt.wrap = not vim.opt.wrap:get()
-    vim.opt.linebreak = not vim.opt.linebreak:get()
-    -- Optional: Print a status message to the command line
-    local status = vim.opt.wrap:get() and "Enabled" or "Disabled"
-    print("Wrap/Linebreak: " .. status)
-end, { silent = true, desc = "Toggle Wrap and Linebreak" })
+    -- Toggle both options
+    vim.o.wrap = not vim.o.wrap
+    vim.o.linebreak = not vim.o.linebreak
+    local status = vim.o.wrap and "Enabled" or "Disabled"
+    notify(string.format("Status: %s", status), "Wrap/Linebreak")
+    -- vim.api.nvim_echo({ { "Wrap/Linebreak: " .. status, "None" } }, false, {})
+end, { silent = true, desc = "Toggle visual line wrapping and line breaking" })
 
 -- Open MiniFiles {{{2
 k.set(
@@ -101,8 +103,8 @@ k.set(
 
 -- Motions & Jumps {{{2
 -- Line jumps {{{3
--- k.set("n", "gh", "^", { desc = "Move to start of line", silent = true })
--- k.set("n", "gl", "$", { desc = "Move to end of line", silent = true })
+k.set("n", "gh", "^", { desc = "Move to start of line", silent = true })
+k.set("n", "gl", "$", { desc = "Move to end of line", silent = true })
 -- Diagnostic jumps {{{3
 vim.diagnostic.config({
     jump = {
@@ -236,39 +238,6 @@ k.set("v", "K", "<cmd>m '<-2<CR>gv=gv", { desc = "Move block up" })
 k.set("v", "<", "<gv")
 k.set("v", ">", ">gv")
 
--- -- Add surrounding chars {{{2
--- local surround_chars = {
--- 	["("] = ")",
--- 	["["] = "]",
--- 	["{"] = "}",
--- 	["'"] = "'",
--- 	['"'] = '"',
--- 	["`"] = "`",
--- 	["*"] = "*",
--- 	["_"] = "_",
--- 	["<"] = ">",
--- }
---
--- -- Disable the default 's' in Visual and Normal mode
--- -- so it can be used exclusively as a prefix
--- k.set("n", "s", "<Nop>", { silent = true })
---
--- -- Map 's' once to a function that waits for a single character input
--- k.set("x", "s", function()
--- 	-- Wait for the user to type the next character (no timeout applies here!)
--- 	local char = vim.fn.getcharstr()
--- 	local close = surround_chars[char]
---
--- 	if close then
--- 		-- Execute the surround logic
--- 		local cmd = string.format('c%s<C-r>"%s<Esc>', char, close)
--- 		vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes(cmd, true, false, true), "n", false)
--- 	else
--- 		-- If the char isn't in our list, just put 's' back or do nothing
--- 		print("Invalid surround character: " .. char)
--- 	end
--- end, { desc = "Custom Surround Menu" })
-
--- VISUAL MODE EXCLUDING SELECT MODE
+-- Visual mode excluding select mode {{{2
 -- Paste without losing the original yank
 k.set("x", "<leader>p", [["_dP]])

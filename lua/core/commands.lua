@@ -1,5 +1,5 @@
 local a = vim.api
-local notify = require("user.notify-floating")
+local notify = require("user.notify-floating").notify_floating
 
 -- Helper function to safely restore cursor position without out-of-bounds jumps
 local function safe_restore_cursor(saved_pos)
@@ -14,20 +14,22 @@ end
 
 -- Toggle relative numbers {{{1
 a.nvim_create_user_command("Togglerelnum", function()
-    vim.opt.relativenumber = not vim.opt.relativenumber:get()
+    vim.o.relativenumber = not vim.o.relativenumber
     -- Provide visual feedback
-    local status = vim.opt.relativenumber:get() and "Enabled" or "Disabled"
-    vim.api.nvim_echo({ { "Relative Number: " .. status, "None" } }, false, {})
-end, { desc = "Toggle relative line numbers" })
+    local status = vim.o.relativenumber and "Enabled" or "Disabled"
+    notify(string.format("Status: %s", status), "Relative Numbers")
+    -- vim.api.nvim_echo({ { "Relative Number: " .. status, "None" } }, false, {})
+end, { desc = "Toggle Relative Line Numbers" })
 
 -- Toggle wrap {{{1
 a.nvim_create_user_command("Togglewrap", function()
     -- Toggle both options
-    vim.opt.wrap = not vim.opt.wrap:get()
-    vim.opt.linebreak = not vim.opt.linebreak:get()
+    vim.o.wrap = not vim.o.wrap
+    vim.o.linebreak = not vim.o.linebreak
     -- Provide feedback
-    local status = vim.opt.wrap:get() and "Enabled" or "Disabled"
-    vim.api.nvim_echo({ { "Wrap/Linebreak: " .. status, "None" } }, false, {})
+    local status = vim.o.wrap and "Enabled" or "Disabled"
+    notify(string.format("Status: %s", status), "Wrap/Linebreak")
+    -- vim.api.nvim_echo({ { "Wrap/Linebreak: " .. status, "None" } }, false, {})
 end, { desc = "Toggle visual line wrapping and line breaking" })
 
 -- Custom :Sort {{{1
@@ -79,10 +81,7 @@ vim.api.nvim_create_user_command("Format", function()
         -- 4. Move the cursor back to where it was (optional but nice)
         vim.cmd("normal! G''")
     else
-        notify.notify_floating(
-            "No formatter defined for " .. ft,
-            "Apply Format"
-        )
+        notify("No formatter defined for " .. ft, "Apply Format")
     end
 end, { desc = "Format current buffer based on filetype" })
 
@@ -181,7 +180,7 @@ vim.api.nvim_create_user_command("MacroSelect", function(opts)
             local keys =
                 vim.api.nvim_replace_termcodes(full_macro, true, false, true)
             vim.api.nvim_feedkeys(keys, "n", false)
-            notify.notify_floating(
+            notify(
                 string.format("Executed: %s (%dx)", choice.label, count),
                 "Execute Macro"
             )
@@ -227,7 +226,7 @@ vim.api.nvim_create_user_command("MacroSelectRange", function(opts)
                 vim.api.nvim_feedkeys(macro_keys, "nx", false)
             end
 
-            notify.notify_floating(
+            notify(
                 string.format(
                     "Applied '%s' to lines %d through %d",
                     choice.label,
@@ -314,7 +313,7 @@ vim.api.nvim_create_user_command("SubSelect", function(opts)
             end)
 
             if success then
-                notify.notify_floating(
+                notify(
                     string.format(
                         "Applied: %s (Lines %d-%d)",
                         choice.label,
@@ -324,10 +323,7 @@ vim.api.nvim_create_user_command("SubSelect", function(opts)
                     "Substitute"
                 )
             else
-                notify.notify_floating(
-                    "Substitution failed: " .. tostring(err),
-                    "Substitute"
-                )
+                notify("Substitution failed: " .. tostring(err), "Substitute")
             end
         end
     end)
@@ -380,7 +376,7 @@ vim.api.nvim_create_user_command("CmdSelect", function(opts)
             end)
 
             if success then
-                notify.notify_floating(
+                notify(
                     string.format(
                         "Applied: %s (Lines %d-%d)",
                         choice.label,
@@ -390,10 +386,7 @@ vim.api.nvim_create_user_command("CmdSelect", function(opts)
                     "Command"
                 )
             else
-                notify.notify_floating(
-                    "Command failed: " .. tostring(err),
-                    "Command"
-                )
+                notify("Command failed: " .. tostring(err), "Command")
             end
         end
     end)
@@ -431,7 +424,7 @@ vim.api.nvim_create_user_command("MacroLoad", function(opts)
     end
 
     if not string.match(reg, "^[a-z]$") then
-        notify.notify_floating(
+        notify(
             "Error: Target must be a valid register between a and z.",
             "Error"
         )
@@ -451,7 +444,7 @@ vim.api.nvim_create_user_command("MacroLoad", function(opts)
 
             -- Load the translated binary string into the register
             vim.fn.setreg(reg, clean_macro)
-            notify.notify_floating(
+            notify(
                 string.format("Loaded '%s' into @%s", choice.label, reg),
                 "Load Macro"
             )
@@ -472,7 +465,7 @@ vim.api.nvim_create_user_command("RemoveBlankLines", function(opts)
         vim.cmd(cmd)
     end)
 
-    notify.notify_floating(
+    notify(
         string.format(
             "Cleared blank lines from range %d-%d",
             start_line,
