@@ -90,13 +90,15 @@ local MAX_LINES = 20000
 
 local function set_diff_highlights()
     local sl = vim.api.nvim_get_hl(0, { name = "StatusLine", link = false })
-    local function def(name, source, fallback)
-        local src = vim.api.nvim_get_hl(0, { name = source, link = false })
-        vim.api.nvim_set_hl(0, name, { fg = src.fg or fallback, bg = sl.bg })
+    local src = vim.api.nvim_get_hl(0, { name = "Comment", link = false })
+    local hl = { fg = src.fg or 0x7f849c, bg = sl.bg }
+    for _, name in ipairs({
+        "StatusGitAdd",
+        "StatusGitChange",
+        "StatusGitRemove",
+    }) do
+        vim.api.nvim_set_hl(0, name, hl)
     end
-    def("StatusGitAdd", "Added", 0x98c379)
-    def("StatusGitChange", "Changed", 0xe5c07b)
-    def("StatusGitRemove", "Removed", 0xe06c75)
 end
 
 set_diff_highlights()
