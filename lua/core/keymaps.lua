@@ -1,81 +1,7 @@
 local k = vim.keymap
 local notify = require("user.notify-floating")
 
--- -- Load snippets from json {{{1
--- local function expand_by_ft(prefix)
--- 	local ft = vim.bo.filetype
--- 	local config_path = vim.fn.stdpath("config") .. "/snippets/"
--- 	local json_path = config_path .. ft .. ".json"
---
--- 	local snippets = {}
---
--- 	if vim.fn.filereadable(json_path) == 1 then
--- 		local status, data = pcall(function()
--- 			return vim.json.decode(table.concat(vim.fn.readfile(json_path), "\n"))
--- 		end)
--- 		if status then
--- 			snippets = data
--- 		end
--- 	end
---
--- 	-- 3. Search and Expand
--- 	for _, snippet in pairs(snippets) do
--- 		if snippet.prefix == prefix then
--- 			local body = type(snippet.body) == "table" and table.concat(snippet.body, "\n") or snippet.body
---
--- 			return pcall(vim.snippet.expand, body)
--- 		end
--- 	end
---
--- 	return false
--- end
-
 -- Insert mode {{{1
--- [Shift] <Tab> in autocomplete {{{2
--- k.set("i", "<Tab>", function()
--- 	if vim.fn.pumvisible() == 1 then
--- 		return "<C-n>"
--- 	else
--- 		return "<Tab>"
--- 	end
--- end, { expr = true })
---
--- k.set("i", "<S-Tab>", function()
--- 	if vim.fn.pumvisible() == 1 then
--- 		return "<C-p>"
--- 	else
--- 		return "<S-Tab>"
--- 	end
--- end, { expr = true })
-
--- -- Expand snippets C-J {{{2
--- k.set("i", "<C-j>", function()
--- 	local cursor = vim.api.nvim_win_get_cursor(0)
--- 	local row, col = cursor[1], cursor[2]
--- 	local line = vim.api.nvim_get_current_line()
--- 	local prefix = vim.fn.matchstr(line:sub(1, col), [[\k*$]])
---
--- 	if prefix == "" then
--- 		return
--- 	end
---
--- 	local start_col = col - #prefix
---
--- 	-- We use pcall here as a safety net for the entire operation
--- 	local success, expanded = pcall(function()
--- 		-- Delete prefix
--- 		vim.api.nvim_buf_set_text(0, row - 1, start_col, row - 1, col, {})
--- 		vim.api.nvim_win_set_cursor(0, { row, start_col })
--- 		-- Attempt expansion
--- 		return expand_by_ft(prefix)
--- 	end)
---
--- 	-- If expansion failed, restore the prefix text so you don't lose your work
--- 	if not success or not expanded then
--- 		vim.api.nvim_buf_set_text(0, row - 1, start_col, row - 1, start_col, { prefix })
--- 		vim.api.nvim_win_set_cursor(0, { row, col })
--- 	end
--- end, { desc = "Safe Snippet Expand" })
 
 -- JK to escape {{{2
 k.set(
@@ -85,70 +11,10 @@ k.set(
     { desc = "Exit to Normal Mode", noremap = true, silent = true }
 )
 
--- <Enter> selects completion {{{2
--- k.set("i", "<CR>", function()
---   if vim.fn.pumvisible() ~= 0 then
---     -- Check if an item is actually highlighted/selected
---     local info = vim.fn.complete_info({"selected"})
---     if info.selected ~= -1 then
---       return "<C-y>" -- Confirm the selection
---     end
---     -- If the menu is open but nothing is highlighted,
---     -- close the menu and just start a new line
---     return "<C-e><CR>"
---   end
---   return "<CR>"
--- end, { expr = true, desc = "Smart Enter for completion" })
-
--- Auto-close brackets and quotes {{{2
--- local pairs_map = {
--- 	["("] = ")",
--- 	["["] = "]",
--- 	["{"] = "}",
--- 	["'"] = "'",
--- 	['"'] = '"',
--- }
-
--- for open, close in pairs(pairs_map) do
--- 	k.set("i", open, function()
--- 		local col = vim.fn.col(".")
--- 		local line = vim.fn.getline(".")
--- 		local char_after = line:sub(col, col)
--- 		local char_before = line:sub(col - 1, col - 1)
--- 		-- 1. Apostrophe check: if previous char is a letter, just type '
--- 		if open == "'" and char_before:match("%a") then
--- 			return open
--- 		end
--- 		-- 2. Look-ahead check: if next char is alphanumeric, don't pair
--- 		if char_after:match("%w") then
--- 			return open
--- 		end
--- 		-- 3. Default: pair them up
--- 		return open .. close .. "<Left>"
--- 	end, { expr = true })
--- end
-
--- Get out of enclosing brackets or quotes C-K {{{2
--- k.set("i", "<C-k>", function()
---     local col = vim.fn.col(".")
---     local line = vim.fn.getline(".")
---     local char_after = line:sub(col, col)
---
---     -- If the next character is a closing symbol, move past it
---     if char_after:match("[%])}%'\"]") then
---         return "<Right>"
---     else
---         return "<End>"
---     end
--- end, { expr = true })
-
 -- Path completion {{{2
 -- Instead of C+x and C+f for path autocomplete
 -- This makes the completion menu stay open or re-trigger easily
-k.set("i", "<C-f>", "<C-x><C-f>", { desc = "Path completion" })
-
--- Omnifunc LSP completions {{{2
--- k.set("i", "<C-space>", "<C-x><C-o>", { desc = "LSP completion" })
+-- k.set("i", "<C-f>", "<C-x><C-f>", { desc = "Path completion" })
 
 -- Normal mode {{{1
 -- Toggle cmdheight between 0 and 1 {{{2
@@ -225,9 +91,7 @@ k.set("n", "<leader>tw", function()
     print("Wrap/Linebreak: " .. status)
 end, { silent = true, desc = "Toggle Wrap and Linebreak" })
 
--- Toggle Netrw in a vertical split {{{2
--- k.set("n", "<leader>e", "<cmd>Lexplore<CR>", { desc = "Toggle Explorer" })
--- open MiniFiles
+-- Open MiniFiles {{{2
 k.set(
     "n",
     "<leader>e",
@@ -321,8 +185,14 @@ k.set(
 k.set(
     "n",
     "<leader>fd",
-    "<cmd>Pick explorer cwd='/home/tom/Code/dotfiles'<CR>",
+    "<cmd>Pick explorer cwd='/home/tom/.local/share/dotfiles'<CR>",
     { desc = "Explore Dotfiles" }
+)
+k.set(
+    "n",
+    "<leader>fs",
+    "<cmd>Pick explorer cwd='/home/tom/.local/share/snippets'<CR>",
+    { desc = "Explore Snippets" }
 )
 k.set(
     "n",
