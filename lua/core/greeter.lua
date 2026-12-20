@@ -68,7 +68,7 @@ local function open_greeter()
         col = (ui.width - width) / 2,
         row = (ui.height - height) / 2,
         style = "minimal",
-        border = "rounded",
+        border = "single",
     })
 
     -- [[ UNIVERSAL COLOR APPLICATION ]]

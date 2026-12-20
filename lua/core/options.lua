@@ -58,7 +58,7 @@ o.wildmode = "longest:full,full"
 o.wildoptions = "pum"
 o.pumheight = 10
 o.pumblend = 0
-o.pumborder = "rounded"
+o.pumborder = "single"
 o.wildignorecase = true
 
 -- Dictionaries & Completion Sources

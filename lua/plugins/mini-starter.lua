@@ -9,13 +9,13 @@ starter.setup({
     items = {
         starter.sections.recent_files(4, false, false), -- number, current_dir, show_path
         {
-            action = "lua vim.pack.update()",
+            action = "packupdate",
             name = "Update Plugins",
             section = "Favorites",
         },
         {
-            action = "e /home/tom/.config/niri/config.kdl",
-            name = "Niri Config",
+            action = "pwd",
+            name = "Working Directory",
             section = "Favorites",
         },
         { action = "Pick files", name = "Files", section = "Pick" },

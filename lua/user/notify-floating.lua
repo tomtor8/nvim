@@ -30,7 +30,7 @@ function M.notify_floating(msg, title)
         width = width,
         height = height,
         style = "minimal", -- Removes line numbers, statusline, etc.
-        border = "rounded", -- Clean, modern border style
+        border = "single", -- Clean, modern border style
         focusable = false, -- Prevent the cursor from entering the window
     }
 
