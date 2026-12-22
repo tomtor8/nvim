@@ -6,6 +6,30 @@ My personal neovim configuration.
 
 Managed by `vim.pack`.
 
+## Custom Color Schemes
+
+Create ~/.config/nvim/lua/local-settings.lua:
+
+```lua
+return {
+    -- themes are located at nvim/colors
+    theme = "ayu-dark"
+}
+```
+
+The `local-settings.lua` file must be ignored by git (see `.gitignore`).
+
+## Tree Sitter Manger Setup
+
+[GitHub page](https://github.com/romus204/tree-sitter-manager.nvim)
+
+Install treesitter cli and a C compiler:
+
+```bash
+sudo pacman -S tree-sitter-cli
+sudo pacman -S base-devel
+```
+
 ## Bufferline User Guide
 
 A plugin-free tabline that shows Neovim's listed buffers as clickable tabs.

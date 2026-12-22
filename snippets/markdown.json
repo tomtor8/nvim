@@ -77,7 +77,7 @@
   },
   "Insert code block": {
     "prefix": "cb",
-    "body": ["```${1:lua}", "${2:code}", "```", "$0"],
+    "body": ["```${1:lua}", "${2:code}", "```"],
     "description": "Insert fenced code block"
   },
   "Insert unordered list": {
