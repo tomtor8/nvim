@@ -72,7 +72,7 @@ local base_highlights = {
 
     -- Tabline components
     TabLine = { fg = colors.non_text, bg = colors.bg },
-    TabLineSel = { fg = colors.bg, bg = colors.yellow, bold = true },
+    TabLineSel = { fg = colors.bg, bg = colors.lavender, bold = true },
 
     -- Winbar components
     WinBar = { fg = colors.pmenu_fg, bg = colors.panel, bold = true },

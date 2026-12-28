@@ -1,3 +1,7 @@
+# anything beginning with test- is ignored
+# including dirs, everything in those dirs is ignored too
+test-*
+
 # Ignore swap files generated during editing
 *.swp
 *.swo
